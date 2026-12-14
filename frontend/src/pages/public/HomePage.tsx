@@ -22,59 +22,9 @@ import {
 } from 'lucide-react';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { PublicFooter } from '@/components/layout/PublicFooter';
+import { ProductDemoShowcase } from '@/components/public/ProductDemoShowcase';
 import { CANONICAL_PLANS, cn, formatINR } from '@/lib/constants';
 import { BillingCycle } from '@/types';
-
-const PREVIEW_TABS = [
-  {
-    id: 'dashboard',
-    label: 'Studio Dashboard',
-    title: 'Real-time KPIs & Storage Telemetry',
-    metrics: [
-      { label: 'Active Galleries', value: '24' },
-      { label: 'Photos Stored', value: '18,420' },
-      { label: 'R2 Storage Used', value: '64.2 / 100 GB' },
-      { label: 'Monthly Revenue', value: '₹1,42,500' },
-    ],
-    highlights: [
-      'Live client selection notifications & approval feed',
-      'Instant gallery engagement and download analytics',
-      'Graceful quota monitoring across R2 buckets',
-    ],
-  },
-  {
-    id: 'cloud',
-    label: 'Cloud Photo Manager',
-    title: 'Resumable RAW & High-Res Uploads',
-    metrics: [
-      { label: 'Upload Engine', value: 'Multipart R2' },
-      { label: 'Formats', value: 'JPG / PNG / RAW' },
-      { label: 'Bulk Export', value: 'Streaming ZIP' },
-      { label: 'Edge Delivery', value: 'Zero Egress' },
-    ],
-    highlights: [
-      'Direct presigned R2 uploads with per-part resume',
-      'Nested studio folders & album organization',
-      'Keyboard-driven full-resolution lightbox preview',
-    ],
-  },
-  {
-    id: 'portal',
-    label: 'Client Gallery Portal',
-    title: 'Luxury Password-Gated Client Proofing',
-    metrics: [
-      { label: 'Share Link', value: '/g/aarav-meera' },
-      { label: 'Access Gate', value: 'PIN / Password' },
-      { label: 'Watermarking', value: 'Auto Overlay' },
-      { label: 'Client Picks', value: '86 Favorites' },
-    ],
-    highlights: [
-      'Zero sign-up friction — clients review via private link',
-      'Heart favorites, leave retouching notes, submit selections',
-      'Download curated ZIP of approved frames in one click',
-    ],
-  },
-] as const;
 
 const FEATURE_HIGHLIGHTS = [
   {
@@ -183,11 +133,8 @@ const FAQS = [
 ];
 
 export const HomePage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<(typeof PREVIEW_TABS)[number]['id']>('dashboard');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const currentPreview = PREVIEW_TABS.find((t) => t.id === activeTab) || PREVIEW_TABS[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#080B14] text-[#F8FAFC]">
@@ -243,99 +190,8 @@ export const HomePage: React.FC = () => {
               </Link>
             </motion.div>
 
-            {/* Interactive Dashboard Preview */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25 }}
-              className="mt-14 glass-panel p-4 sm:p-6 text-left border-white/15 bg-[#111827]/80"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                  <span className="ml-2 text-xs font-mono text-[#94A3B8]">
-                    phoenixora.app/studio/{activeTab}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {PREVIEW_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
-                        activeTab === tab.id
-                          ? 'bg-[#F59E0B] text-[#080B14]'
-                          : 'bg-white/5 text-[#94A3B8] hover:text-[#F8FAFC]'
-                      )}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold text-[#F8FAFC]">{currentPreview.title}</h3>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
-                      Interactive Preview
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {currentPreview.metrics.map((m) => (
-                      <div
-                        key={m.label}
-                        className="rounded-xl bg-[#080B14]/75 border border-white/10 p-3.5"
-                      >
-                        <p className="text-[11px] text-[#94A3B8]">{m.label}</p>
-                        <p className="mt-1 text-base font-bold text-[#F8FAFC] font-mono">{m.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="rounded-xl bg-[#080B14]/60 border border-white/10 p-4 grid grid-cols-3 gap-3">
-                    {[1, 2, 3].map((slot) => (
-                      <div
-                        key={slot}
-                        className="h-24 rounded-lg bg-gradient-to-br from-[#1E293B] via-[#111827] to-[#080B14] border border-white/10 flex flex-col justify-between p-2.5"
-                      >
-                        <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-mono text-[#F59E0B]">IMG_0{slot}42.CR3</span>
-                          <Heart className="w-3.5 h-3.5 text-[#F59E0B]" />
-                        </div>
-                        <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                          <div className="h-full bg-[#3B82F6]" style={{ width: `${65 + slot * 10}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-[#080B14]/75 border border-white/10 p-5 flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#F59E0B] mb-3">
-                      Included Capabilities
-                    </p>
-                    <ul className="space-y-3">
-                      {currentPreview.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
-                          <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <Link to="/register" className="btn-primary w-full justify-center mt-6 text-xs">
-                    Launch Your Studio
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
+            {/* Auto-playing Animated Product Demo Showcase */}
+            <ProductDemoShowcase />
           </div>
         </section>
 
