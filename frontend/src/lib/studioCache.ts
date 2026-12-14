@@ -18,6 +18,7 @@ export const STUDIO_CACHE_KEYS = {
   billingInvoices: 'studio:billing:invoices',
   transfers: 'studio:transfers',
   transferMaxBytes: 'studio:transferMaxBytes',
+  dashboardOverview: 'studio:dashboard:overview',
 } as const;
 
 export function getStudioCache<T>(key: string): T | undefined {

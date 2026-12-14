@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { DashboardOverview } from '@/types';
 import { formatBytes, formatDate, formatRelativeTime, PLAN_MAP } from '@/lib/constants';
 import { useTrialCountdown } from '@/lib/trialTimer';
@@ -21,8 +22,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TrialStatusBanner } from '@/components/ui/TrialStatusBanner';
 
 export const StudioDashboardPage: React.FC = () => {
-  const [data, setData] = useState<DashboardOverview | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<DashboardOverview | null>(
+    () => getStudioCache<DashboardOverview>(STUDIO_CACHE_KEYS.dashboardOverview) ?? null
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<DashboardOverview>(STUDIO_CACHE_KEYS.dashboardOverview) === undefined
+  );
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -30,6 +35,7 @@ export const StudioDashboardPage: React.FC = () => {
     api.dashboard
       .overview()
       .then((res) => {
+        setStudioCache(STUDIO_CACHE_KEYS.dashboardOverview, res);
         if (active) setData(res);
       })
       .catch((err) => {
