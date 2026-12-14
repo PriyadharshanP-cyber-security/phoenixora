@@ -354,4 +354,84 @@ router.get(
   })
 );
 
+const devicePayloadSchema = z.object({
+  deviceId: z.string().trim().min(8).max(128),
+  label: z.string().trim().max(120).optional(),
+});
+
+router.post(
+  '/device/check',
+  authLimiter,
+  requireAuth,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const user = req.user!;
+    const { deviceId, label } = devicePayloadSchema.parse(req.body);
+    const deviceIdHash = hashToken(deviceId);
+    const now = new Date();
+
+    if (!Array.isArray(user.trustedDevices) || user.trustedDevices.length === 0) {
+      user.trustedDevices = [{ deviceIdHash, label, trustedAt: now, lastSeenAt: now }];
+      await user.save();
+      res.json({ success: true, trusted: true, newlyRegistered: true });
+      return;
+    }
+
+    const existing = user.trustedDevices.find((d) => d.deviceIdHash === deviceIdHash);
+    if (existing) {
+      existing.lastSeenAt = now;
+      if (label) existing.label = label;
+      await user.save();
+      res.json({ success: true, trusted: true, newlyRegistered: false });
+      return;
+    }
+
+    res.json({ success: true, trusted: false });
+  })
+);
+
+router.post(
+  '/device/trust',
+  authLimiter,
+  requireAuth,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const user = req.user!;
+    const { deviceId, label } = devicePayloadSchema.parse(req.body);
+    const deviceIdHash = hashToken(deviceId);
+    const now = new Date();
+
+    if (!Array.isArray(user.trustedDevices)) {
+      user.trustedDevices = [];
+    }
+
+    const existing = user.trustedDevices.find((d) => d.deviceIdHash === deviceIdHash);
+    if (existing) {
+      existing.lastSeenAt = now;
+      if (label) existing.label = label;
+    } else {
+      user.trustedDevices.push({ deviceIdHash, label, trustedAt: now, lastSeenAt: now });
+      if (user.trustedDevices.length > 20) {
+        user.trustedDevices.sort((a, b) => a.lastSeenAt.getTime() - b.lastSeenAt.getTime());
+        user.trustedDevices = user.trustedDevices.slice(-20);
+      }
+    }
+
+    await user.save();
+
+    await recordActivity({
+      studioId: user.studioId,
+      userId: user._id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'auth.device_trusted',
+      resourceType: 'User',
+      resourceId: String(user._id),
+      details: { label: label || 'Unknown device' },
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
+    res.json({ success: true, trusted: true });
+  })
+);
+
 export default router;

@@ -39,7 +39,7 @@ const AuthShell: React.FC<{
 );
 
 export const LoginPage: React.FC = () => {
-  const { login, user, isAuthenticated, authError } = useAuth();
+  const { login, verifyNewDeviceOtp, resendNewDeviceOtp, user, isAuthenticated, authError } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,6 +51,9 @@ export const LoginPage: React.FC = () => {
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [otpStepEmail, setOtpStepEmail] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [resendingOtp, setResendingOtp] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated || !user) return;
@@ -62,12 +65,21 @@ export const LoginPage: React.FC = () => {
     setError('');
     setSubmitting(true);
     try {
-      const u = await login(email.trim(), password);
+      const result = await login(email.trim(), password);
+      if (result.otpRequired) {
+        setOtpStepEmail(result.email);
+        setOtpCode('');
+        toast('New device detected', {
+          description: `Enter the 6-digit verification code sent to ${result.email}`,
+          variant: 'info',
+        });
+        return;
+      }
       toast('Welcome back', {
-        description: `Signed in as ${u.name || u.email}`,
+        description: `Signed in as ${result.user.name || result.user.email}`,
         variant: 'success',
       });
-      navigate(u.role === 'super_admin' ? '/admin' : '/studio/dashboard', { replace: true });
+      navigate(result.user.role === 'super_admin' ? '/admin' : '/studio/dashboard', { replace: true });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Invalid email or password';
       setError(msg);
@@ -75,6 +87,104 @@ export const LoginPage: React.FC = () => {
       setSubmitting(false);
     }
   };
+
+  const handleOtpVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpStepEmail) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const u = await verifyNewDeviceOtp(otpStepEmail, otpCode);
+      toast('Device verified & trusted', {
+        description: `Signed in as ${u.name || u.email}`,
+        variant: 'success',
+      });
+      navigate(u.role === 'super_admin' ? '/admin' : '/studio/dashboard', { replace: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid or expired verification code';
+      setError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!otpStepEmail) return;
+    setError('');
+    setResendingOtp(true);
+    try {
+      await resendNewDeviceOtp(otpStepEmail);
+      toast('Verification code resent', {
+        description: `Check ${otpStepEmail} for the new code`,
+        variant: 'success',
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend verification code');
+    } finally {
+      setResendingOtp(false);
+    }
+  };
+
+  if (otpStepEmail) {
+    return (
+      <AuthShell
+        title="Verify New Device"
+        subtitle={`We detected a sign-in from a new device. Enter the verification code sent to ${otpStepEmail}.`}
+      >
+        <form onSubmit={handleOtpVerify} className="space-y-4">
+          {error && (
+            <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 flex items-start gap-2.5 text-xs text-rose-300">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Email Verification Code (OTP)</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              minLength={6}
+              maxLength={8}
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value.replace(/\s+/g, ''))}
+              placeholder="Enter 6-digit code"
+              className="input-field text-center font-mono tracking-[0.25em] text-base"
+            />
+          </div>
+
+          <button type="submit" disabled={submitting} className="btn-primary w-full justify-center py-3">
+            {submitting ? 'Verifying device…' : 'Verify & Trust Device'}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center justify-between pt-2 text-xs text-[#94A3B8]">
+            <button
+              type="button"
+              disabled={resendingOtp}
+              onClick={() => void handleResendOtp()}
+              className="text-[#F59E0B] hover:underline disabled:opacity-50"
+            >
+              {resendingOtp ? 'Sending…' : 'Resend code'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOtpStepEmail(null);
+                setOtpCode('');
+                setError('');
+              }}
+              className="hover:text-[#F8FAFC]"
+            >
+              Use another account
+            </button>
+          </div>
+        </form>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell title="Sign in to PHOENIXORA" subtitle="Access your personal account">

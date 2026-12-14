@@ -555,6 +555,16 @@ export const api = {
       });
       return { ...res, user: normalizeUser(res.user) };
     },
+    checkDevice: (payload: { deviceId: string; label?: string }) =>
+      apiRequest<{ trusted: boolean; newlyRegistered?: boolean }>('/auth/device/check', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    trustDevice: (payload: { deviceId: string; label?: string }) =>
+      apiRequest<{ trusted: boolean }>('/auth/device/trust', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
     logout: () =>
       apiRequest<void>('/auth/logout', { method: 'POST', skipAuthRefresh: true }),
     me: async () => {

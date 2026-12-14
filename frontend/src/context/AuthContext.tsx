@@ -2,8 +2,13 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import type { Session } from '@supabase/supabase-js';
 import { AdminLoginChallenge, User } from '@/types';
 import { api, setAccessToken } from '@/lib/api';
+import { getDeviceLabel, getOrCreateDeviceId } from '@/lib/deviceTrust';
 import { loadOwnProfile } from '@/lib/profile';
 import { requireSupabase, supabase } from '@/lib/supabase';
+
+export type LoginResult =
+  | { otpRequired: false; user: User }
+  | { otpRequired: true; email: string };
 
 interface AuthContextValue {
   user: User | null;
@@ -11,7 +16,9 @@ interface AuthContextValue {
   authError: string | null;
   isAuthenticated: boolean;
   isSuperAdmin: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  verifyNewDeviceOtp: (email: string, otp: string) => Promise<User>;
+  resendNewDeviceOtp: (email: string) => Promise<void>;
   adminLogin: (email: string, password: string) => Promise<AdminLoginChallenge>;
   verifyAdminMfa: (payload: { factorId: string; challengeId: string; code: string }) => Promise<User>;
   enrollAdminMfa: (payload: {
@@ -145,26 +152,82 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => subscription.unsubscribe();
   }, [refreshUser, resolveSessionUser]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string): Promise<LoginResult> => {
     setAuthError(null);
     resolvedSupabaseSubject.current = null;
     setAccessToken(null);
     authActionInProgress.current = true;
     try {
-      const { data, error } = await requireSupabase().auth.signInWithPassword({
-        email: email.trim(),
+      const cleanEmail = email.trim();
+      const client = requireSupabase();
+      const { data, error } = await client.auth.signInWithPassword({
+        email: cleanEmail,
         password,
       });
       if (error) throw error;
       if (!data.session) throw new Error('Supabase did not return an authenticated session.');
 
+      setAccessToken(data.session.access_token);
+      const deviceId = getOrCreateDeviceId();
+      const label = getDeviceLabel();
+      const deviceCheck = await api.auth.checkDevice({ deviceId, label });
+
+      if (!deviceCheck.trusted) {
+        await client.auth.signOut({ scope: 'local' });
+        setAccessToken(null);
+        const { error: otpError } = await client.auth.signInWithOtp({
+          email: cleanEmail,
+          options: { shouldCreateUser: false },
+        });
+        if (otpError) throw otpError;
+        return { otpRequired: true, email: cleanEmail };
+      }
+
       const resolvedUser = await resolveSessionUser(data.session);
       setUser(resolvedUser);
-      return resolvedUser;
+      return { otpRequired: false, user: resolvedUser };
     } finally {
       authActionInProgress.current = false;
     }
   }, [resolveSessionUser]);
+
+  const verifyNewDeviceOtp = useCallback(
+    async (email: string, otp: string): Promise<User> => {
+      setAuthError(null);
+      authActionInProgress.current = true;
+      try {
+        const client = requireSupabase();
+        const { data, error } = await client.auth.verifyOtp({
+          email: email.trim(),
+          token: otp.trim(),
+          type: 'email',
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Verification did not return an authenticated session.');
+
+        setAccessToken(data.session.access_token);
+        await api.auth.trustDevice({
+          deviceId: getOrCreateDeviceId(),
+          label: getDeviceLabel(),
+        });
+
+        const resolvedUser = await resolveSessionUser(data.session);
+        setUser(resolvedUser);
+        return resolvedUser;
+      } finally {
+        authActionInProgress.current = false;
+      }
+    },
+    [resolveSessionUser]
+  );
+
+  const resendNewDeviceOtp = useCallback(async (email: string): Promise<void> => {
+    const { error } = await requireSupabase().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: false },
+    });
+    if (error) throw error;
+  }, []);
 
   const adminLogin = useCallback(async (email: string, password: string) => {
     const client = requireSupabase();
@@ -343,6 +406,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: Boolean(user),
         isSuperAdmin: user?.role === 'super_admin',
         login,
+        verifyNewDeviceOtp,
+        resendNewDeviceOtp,
         adminLogin,
         verifyAdminMfa,
         enrollAdminMfa,

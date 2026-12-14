@@ -2,6 +2,13 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export type UserRole = 'super_admin' | 'studio_owner' | 'studio_team' | 'client';
 
+export interface ITrustedDeviceEntry {
+  deviceIdHash: string;
+  label?: string;
+  trustedAt: Date;
+  lastSeenAt: Date;
+}
+
 export interface IRefreshTokenEntry {
   tokenHash: string;
   familyId: string;
@@ -29,6 +36,7 @@ export interface IUser extends Document {
   resetPasswordTokenHash?: string;
   resetPasswordExpiresAt?: Date;
   refreshTokens: IRefreshTokenEntry[];
+  trustedDevices: ITrustedDeviceEntry[];
   avatarUrl?: string;
   mfaEnabled: boolean;
   mfaSecretEncrypted?: string;
@@ -55,6 +63,16 @@ const RefreshTokenSchema = new Schema<IRefreshTokenEntry>(
   { _id: false }
 );
 
+const TrustedDeviceSchema = new Schema<ITrustedDeviceEntry>(
+  {
+    deviceIdHash: { type: String, required: true },
+    label: { type: String, maxlength: 120 },
+    trustedAt: { type: Date, default: Date.now },
+    lastSeenAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const UserSchema = new Schema<IUser>(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -76,6 +94,7 @@ const UserSchema = new Schema<IUser>(
     resetPasswordTokenHash: { type: String },
     resetPasswordExpiresAt: { type: Date },
     refreshTokens: { type: [RefreshTokenSchema], default: [] },
+    trustedDevices: { type: [TrustedDeviceSchema], default: [] },
     avatarUrl: { type: String },
     mfaEnabled: { type: Boolean, default: false },
     mfaSecretEncrypted: { type: String },
