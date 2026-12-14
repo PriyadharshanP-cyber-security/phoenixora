@@ -351,7 +351,7 @@ export async function completeStorageUpload(params: {
   const fullPath = getLocalFilePath(params.storageKey);
 
   if (params.uploadId) {
-    const partDir = path.join(env.LOCAL_STORAGE_DIR, '.parts', params.uploadId);
+    const partDir = resolveSafeLocalPartDir(params.uploadId);
     if (existsSync(partDir)) {
       const files = (await fs.readdir(partDir)).sort((a, b) => Number(a) - Number(b));
       await fs.mkdir(path.dirname(fullPath), { recursive: true });
@@ -398,9 +398,28 @@ export async function completeStorageUpload(params: {
   };
 }
 
+const SAFE_UPLOAD_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
+
+function resolveSafeLocalPartDir(uploadId: string): string {
+  if (!SAFE_UPLOAD_ID_RE.test(uploadId)) {
+    throw new AppError('Invalid uploadId format.', 400, 'INVALID_UPLOAD_ID');
+  }
+  const baseDir = path.resolve(env.LOCAL_STORAGE_DIR, '.parts');
+  const resolved = path.resolve(baseDir, uploadId);
+  if (!resolved.startsWith(`${baseDir}${path.sep}`)) {
+    throw new AppError('Invalid uploadId path.', 400, 'INVALID_UPLOAD_ID');
+  }
+  return resolved;
+}
+
 export function getLocalFilePath(storageKey: string): string {
-  const safeKey = storageKey.replace(/^\/+/, '').replace(/\.\./g, '');
-  return path.join(env.LOCAL_STORAGE_DIR, safeKey);
+  const safeKey = storageKey.replace(/^[/\\]+/, '').replace(/\.\./g, '');
+  const baseDir = path.resolve(env.LOCAL_STORAGE_DIR);
+  const resolved = path.resolve(baseDir, safeKey);
+  if (resolved !== baseDir && !resolved.startsWith(`${baseDir}${path.sep}`)) {
+    throw new AppError('Invalid storage key path.', 400, 'INVALID_STORAGE_KEY');
+  }
+  return resolved;
 }
 
 export async function saveLocalUploadChunk(params: {
@@ -409,8 +428,11 @@ export async function saveLocalUploadChunk(params: {
   uploadId?: string;
   partNumber?: number;
 }): Promise<string> {
-  if (params.uploadId && params.partNumber) {
-    const partDir = path.join(env.LOCAL_STORAGE_DIR, '.parts', params.uploadId);
+  if (params.uploadId && params.partNumber !== undefined) {
+    if (!Number.isInteger(params.partNumber) || params.partNumber < 1 || params.partNumber > 10000) {
+      throw new AppError('Invalid upload partNumber.', 400, 'INVALID_PART_NUMBER');
+    }
+    const partDir = resolveSafeLocalPartDir(params.uploadId);
     await fs.mkdir(partDir, { recursive: true });
     const partPath = path.join(partDir, String(params.partNumber).padStart(6, '0'));
     await fs.writeFile(partPath, params.buffer);
@@ -598,7 +620,7 @@ export async function completeTransferStorageUpload(params: {
 
   const fullPath = getLocalFilePath(params.storageKey);
   if (params.uploadId) {
-    const partDir = path.join(env.LOCAL_STORAGE_DIR, '.parts', params.uploadId);
+    const partDir = resolveSafeLocalPartDir(params.uploadId);
     if (existsSync(partDir)) {
       const files = (await fs.readdir(partDir)).sort((a, b) => Number(a) - Number(b));
       await fs.mkdir(path.dirname(fullPath), { recursive: true });

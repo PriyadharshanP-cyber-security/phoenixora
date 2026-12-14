@@ -7,14 +7,14 @@ export const CANONICAL_PLANS: PlanDefinition[] = [
     id: 'starter',
     name: 'Starter',
     monthlyPriceInr: 1,
-    annualPriceInr: 1490,
-    storageLimitBytes: 26843545600, // 25 GB
-    storageLabel: '25 GB',
+    annualPriceInr: 1499,
+    storageLimitBytes: 53687091200, // 50 GB
+    storageLabel: '50 GB',
     galleryLimit: 10,
     galleryLabel: '10 Galleries',
     tagline: 'Built for solo wedding & portrait photographers.',
     features: [
-      '25 GB Cloudflare R2 cloud storage',
+      '50 GB Cloudflare R2 cloud storage',
       'Up to 10 active client galleries',
       'Up to 10 GB link-based file transfer',
       'Client photo selection & comments',

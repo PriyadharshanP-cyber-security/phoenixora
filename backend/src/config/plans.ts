@@ -53,11 +53,11 @@ export const CANONICAL_PLANS: Record<PlanId, PlanDefinition> = {
     name: 'Starter',
     tagline: 'For solo photographers delivering polished client galleries',
     monthlyPriceInr: 1,
-    annualPriceInr: 1490,
-    storageQuotaBytes: 26843545600, // 25 GB
+    annualPriceInr: 1499,
+    storageQuotaBytes: 53687091200, // 50 GB
     maxGalleries: 10,
     maxTransferBytes: 10737418240, // 10 GB
-    features: ['25 GB Cloud Storage', 'Up to 10 Client Galleries', 'Up to 10 GB File Transfer', 'Client Photo Selection', 'ZIP Archive Downloads'],
+    features: ['50 GB Cloud Storage', 'Up to 10 Client Galleries', 'Up to 10 GB File Transfer', 'Client Photo Selection', 'ZIP Archive Downloads'],
     capabilities: {
       photoSelection: true,
       zipDownloads: true,

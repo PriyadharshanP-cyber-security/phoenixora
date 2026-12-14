@@ -3,9 +3,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Flipbook, IFlipbookPage, Studio } from '../models';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
+import { publicGalleryUnlockLimiter, publicLimiter } from '../middleware/rateLimiter';
 import { getPresignedReadUrl } from '../services/storage';
 
 const router = Router();
+router.use(publicLimiter);
 
 async function hydrateFlipbookPages(pages: IFlipbookPage[]) {
   const sorted = [...pages].sort((a, b) => a.order - b.order);
@@ -67,6 +69,7 @@ router.get(
 
 router.post(
   '/:shareToken/unlock',
+  publicGalleryUnlockLimiter,
   asyncHandler(async (req, res) => {
     const body = z.object({ password: z.string().min(1) }).parse(req.body || {});
     const flipbook = await Flipbook.findOne({

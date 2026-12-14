@@ -119,12 +119,16 @@ export const BillingSubscriptionPage: React.FC = () => {
     );
   };
 
-  const startUpgrade = async (plan: PlanDefinition) => {
+  const startUpgrade = async (plan: PlanDefinition, overrideCycle?: BillingCycle) => {
+    const activeCycle = overrideCycle ?? cycle;
+    if (overrideCycle && overrideCycle !== cycle) {
+      setCycle(overrideCycle);
+    }
     setStartingPlanId(plan.id);
     try {
       const init = await withBillingFallback(
-        () => api.billing.subscribe({ planId: plan.id, billingCycle: cycle }),
-        () => api.subscriptions.create({ planId: plan.id, billingCycle: cycle })
+        () => api.billing.subscribe({ planId: plan.id, billingCycle: activeCycle }),
+        () => api.subscriptions.create({ planId: plan.id, billingCycle: activeCycle })
       );
 
       if (!init.requiresPayment) {
@@ -133,7 +137,7 @@ export const BillingSubscriptionPage: React.FC = () => {
         return;
       }
 
-      const fallbackAmount = cycle === 'monthly' ? plan.monthlyPriceInr : plan.annualPriceInr;
+      const fallbackAmount = activeCycle === 'monthly' ? plan.monthlyPriceInr : plan.annualPriceInr;
       const amountInr = init.amountInr ?? fallbackAmount;
 
       if (init.mode !== 'test_simulation' && !init.testMode && init.keyId && typeof window !== 'undefined' && typeof window.Razorpay === 'function') {
@@ -142,7 +146,7 @@ export const BillingSubscriptionPage: React.FC = () => {
           amount: init.subscriptionId ? undefined : Math.round(amountInr * 100),
           currency: init.currency || 'INR',
           name: 'PHOENIXORA',
-          description: `${plan.name} Plan (${cycle})`,
+          description: `${plan.name} Plan (${activeCycle})`,
           subscription_id: init.subscriptionId || undefined,
           order_id: init.subscriptionId ? undefined : init.orderId,
           prefill: {
@@ -159,7 +163,7 @@ export const BillingSubscriptionPage: React.FC = () => {
                 razorpay_order_id: response.razorpay_order_id || init.orderId || undefined,
                 razorpay_signature: response.razorpay_signature,
                 planId: plan.id,
-                billingCycle: cycle,
+                billingCycle: activeCycle,
               });
               toast('Payment verified & plan activated!', { variant: 'success' });
               await loadBilling();
@@ -334,6 +338,36 @@ export const BillingSubscriptionPage: React.FC = () => {
           </button>
         </div>
       )}
+
+      {/* Compact Opening Offer Card (Direct Razorpay 1-Year Basic Plan) */}
+      {(() => {
+        const starterOfferPlan = plans.find((p) => p.id === 'starter') ?? PLAN_MAP.starter;
+        return (
+          <div className="glass-panel p-4 border-[#F59E0B]/40 bg-[#F59E0B]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F59E0B] text-[#080B14]">
+                  Opening Offer
+                </span>
+                <span className="text-sm font-bold text-white">
+                  1 Year Basic Access — {formatINR(starterOfferPlan.annualPriceInr)}/year
+                </span>
+              </div>
+              <p className="text-xs text-[#CBD5E1]">
+                50 GB Cloud Storage • 10 Client Galleries • 10 GB File Transfer
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={startingPlanId !== null}
+              onClick={() => void startUpgrade(starterOfferPlan, 'annual')}
+              className="btn-primary py-2 px-4 text-xs whitespace-nowrap shrink-0"
+            >
+              {startingPlanId === 'starter' ? 'Opening Razorpay...' : `Pay ${formatINR(starterOfferPlan.annualPriceInr)} / Year`}
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Current Subscription Summary */}
       <div className="glass-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">

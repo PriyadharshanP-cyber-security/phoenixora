@@ -7,7 +7,7 @@ import { CANONICAL_PLANS, cn, formatINR } from '@/lib/constants';
 import { BillingCycle } from '@/types';
 
 const COMPARISON_ROWS = [
-  { label: 'Cloudflare R2 Storage', values: ['25 GB', '100 GB', '300 GB'] },
+  { label: 'Cloudflare R2 Storage', values: ['50 GB', '100 GB', '300 GB'] },
   { label: 'Active Client Galleries', values: ['10', 'Unlimited', 'Unlimited'] },
   { label: 'Client Photo Selection & Comments', values: ['Yes', 'Yes', 'Yes'] },
   { label: 'Streaming ZIP Downloads', values: ['Yes', 'Yes', 'Yes'] },
@@ -32,8 +32,26 @@ export const PricingPage: React.FC = () => {
               Simple INR pricing. Zero egress surprises.
             </h1>
             <p className="mt-4 text-sm sm:text-base text-[#94A3B8]">
-              Start with a 10-day free Starter trial (25 GB &amp; 10 galleries) and upgrade seamlessly via Razorpay as your client archive grows.
+              Start with a 10-day free Starter trial (50 GB &amp; 10 galleries) and upgrade seamlessly via Razorpay as your client archive grows.
             </p>
+
+            {/* Compact Opening Offer */}
+            <div className="mt-6 max-w-xl mx-auto rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#FBBF24]">
+                  Opening Offer • 1 Year Basic Access
+                </p>
+                <p className="text-xs text-[#E2E8F0] mt-0.5">
+                  <span className="font-bold text-white">₹1,499/year</span> — 50 GB Storage • 10 Galleries • 10 GB File Transfer
+                </p>
+              </div>
+              <Link
+                to="/studio/billing"
+                className="btn-primary py-1.5 px-3.5 text-xs whitespace-nowrap shrink-0"
+              >
+                Claim ₹1,499/yr
+              </Link>
+            </div>
 
             <div className="mt-8 inline-flex items-center p-1 rounded-xl bg-[#111827] border border-white/10">
               <button

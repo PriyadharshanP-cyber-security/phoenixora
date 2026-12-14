@@ -78,11 +78,20 @@ export function getRazorpayClient(): Razorpay | null {
 }
 
 export function getActiveRazorpaySecret(): string {
-  return env.RAZORPAY_KEY_SECRET || env.RAZORPAY_TEST_FALLBACK_SECRET;
+  if (env.RAZORPAY_KEY_SECRET) return env.RAZORPAY_KEY_SECRET;
+  if (env.isProd) {
+    throw new AppError('Razorpay secret is not configured in production.', 503, 'RAZORPAY_NOT_CONFIGURED');
+  }
+  return env.RAZORPAY_TEST_FALLBACK_SECRET;
 }
 
 export function getActiveWebhookSecret(): string {
-  return env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_KEY_SECRET || env.RAZORPAY_TEST_FALLBACK_SECRET;
+  if (env.RAZORPAY_WEBHOOK_SECRET) return env.RAZORPAY_WEBHOOK_SECRET;
+  if (env.RAZORPAY_KEY_SECRET) return env.RAZORPAY_KEY_SECRET;
+  if (env.isProd) {
+    throw new AppError('Razorpay webhook secret is not configured in production.', 503, 'RAZORPAY_NOT_CONFIGURED');
+  }
+  return env.RAZORPAY_TEST_FALLBACK_SECRET;
 }
 
 export function computeRazorpayOrderSignature(orderId: string, paymentId: string): string {

@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { Request, Response, Router } from 'express';
 import { z } from 'zod';
 import { CANONICAL_PLANS, PLAN_ORDER } from '../config/plans';
-import { isRazorpayConfigured } from '../config/env';
+import { env, isRazorpayConfigured } from '../config/env';
 import { Payment, PlatformInvoice, Studio } from '../models';
 import { AuthenticatedRequest, requireAuth, requireRole, resolveStudioId } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
@@ -127,8 +127,8 @@ router.post(
   requireAuth,
   requireRole('studio_owner', 'super_admin'),
   asyncHandler(async (req: AuthenticatedRequest, res) => {
-    if (isRazorpayConfigured) {
-      throw new AppError('Test simulation disabled when live Razorpay keys are configured.', 403, 'SIMULATION_DISABLED');
+    if (env.isProd || isRazorpayConfigured) {
+      throw new AppError('Test simulation disabled when live Razorpay keys are configured or in production.', 403, 'SIMULATION_DISABLED');
     }
     const studioId = resolveStudioId(req);
     const body = z

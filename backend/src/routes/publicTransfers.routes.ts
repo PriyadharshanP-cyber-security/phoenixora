@@ -1,12 +1,15 @@
 import bcrypt from 'bcryptjs';
 import { createReadStream, existsSync } from 'fs';
+import path from 'path';
 import { Router } from 'express';
 import { z } from 'zod';
 import { FileTransfer, Studio } from '../models';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
+import { publicGalleryUnlockLimiter, publicLimiter } from '../middleware/rateLimiter';
 import { getLocalFilePath, getTransferDownloadUrl, verifyLocalAccessToken } from '../services/storage';
 
 const router = Router();
+router.use(publicLimiter);
 
 // Public metadata for a shared transfer link
 router.get(
@@ -48,6 +51,7 @@ router.get(
 // Request a signed download URL (verifying optional password & expiry)
 router.post(
   '/:shareToken/download',
+  publicGalleryUnlockLimiter,
   asyncHandler(async (req, res) => {
     const body = z
       .object({
@@ -125,7 +129,8 @@ router.get(
       throw new AppError('Transfer file missing from storage.', 404, 'FILE_NOT_FOUND');
     }
 
-    const safeName = transfer.originalFilename.replace(/"/g, '');
+    const safeName =
+      path.basename(transfer.originalFilename).replace(/[\r\n"\\/\x00-\x1f\x7f]/g, '_') || 'download';
     res.setHeader('Content-Type', transfer.mimeType || 'application/octet-stream');
     res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
     createReadStream(fullPath).pipe(res);
