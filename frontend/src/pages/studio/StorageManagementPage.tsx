@@ -2,21 +2,45 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Cloud, FolderHeart, HardDrive, Images, UploadCloud } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { formatBytes, formatDate, PLAN_MAP } from '@/lib/constants';
 import { StorageSummary } from '@/types';
 import { AreaTrendChart, StorageDonutChart } from '@/components/ui/Charts';
 
 export const StorageManagementPage: React.FC = () => {
-  const [summary, setSummary] = useState<StorageSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<StorageSummary | null>(
+    () => getStudioCache<StorageSummary>(STUDIO_CACHE_KEYS.storageSummary) ?? null
+  );
+  const [loading, setLoading] = useState(
+    () => getStudioCache<StorageSummary>(STUDIO_CACHE_KEYS.storageSummary) === undefined
+  );
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     api.storage
       .summary()
-      .then((res) => setSummary(res))
-      .catch(() => setSummary(null))
-      .finally(() => setLoading(false));
+      .then((res) => {
+        setStudioCache(STUDIO_CACHE_KEYS.storageSummary, res);
+        if (active) {
+          setSummary(res);
+          setError('');
+        }
+      })
+      .catch((err) => {
+        if (active && !getStudioCache<StorageSummary>(STUDIO_CACHE_KEYS.storageSummary)) {
+          setError(err instanceof Error ? err.message : 'Unable to load storage summary');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const isInitialLoading = loading && !summary;
 
   const totalBytes = summary?.totalBytes || PLAN_MAP.free.storageLimitBytes;
   const usedBytes = summary?.usedBytes || 0;
@@ -61,13 +85,20 @@ export const StorageManagementPage: React.FC = () => {
       </div>
 
       {/* KPI Row */}
+      {error && (
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300">
+          {error}
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-panel p-5">
           <div className="flex items-center justify-between text-[#94A3B8]">
             <span className="text-xs font-medium">Total Quota</span>
             <HardDrive className="w-4 h-4 text-[#3B82F6]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold font-mono">{formatBytes(totalBytes)}</p>
+          <p className="mt-2 text-2xl font-extrabold font-mono">
+            {isInitialLoading ? '—' : formatBytes(totalBytes)}
+          </p>
         </div>
 
         <div className="glass-panel p-5">
@@ -75,8 +106,12 @@ export const StorageManagementPage: React.FC = () => {
             <span className="text-xs font-medium">Storage Used</span>
             <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold font-mono">{formatBytes(usedBytes)}</p>
-          <p className="text-xs text-[#94A3B8] mt-1">{usedPct}% utilized</p>
+          <p className="mt-2 text-2xl font-extrabold font-mono">
+            {isInitialLoading ? '—' : formatBytes(usedBytes)}
+          </p>
+          <p className="text-xs text-[#94A3B8] mt-1">
+            {isInitialLoading ? 'Loading…' : `${usedPct}% utilized`}
+          </p>
           {reservedBytes > 0 && (
             <p className="text-[11px] font-mono text-[#60A5FA] mt-0.5">
               +{formatBytes(reservedBytes)} reserved
@@ -89,7 +124,9 @@ export const StorageManagementPage: React.FC = () => {
             <span className="text-xs font-medium">Available Space</span>
             <HardDrive className="w-4 h-4 text-emerald-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold font-mono">{formatBytes(availableBytes)}</p>
+          <p className="mt-2 text-2xl font-extrabold font-mono">
+            {isInitialLoading ? '—' : formatBytes(availableBytes)}
+          </p>
         </div>
 
         <div className="glass-panel p-5">
@@ -98,7 +135,7 @@ export const StorageManagementPage: React.FC = () => {
             <Images className="w-4 h-4 text-[#F59E0B]" />
           </div>
           <p className="mt-2 text-2xl font-extrabold font-mono">
-            {loading ? '—' : (summary?.photoCount ?? 0).toLocaleString()}
+            {isInitialLoading ? '—' : (summary?.photoCount ?? 0).toLocaleString()}
           </p>
         </div>
       </div>
