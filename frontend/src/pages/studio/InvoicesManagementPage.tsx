@@ -1106,8 +1106,9 @@ export const InvoicesManagementPage: React.FC = () => {
                 <input
                   type="number"
                   min={0}
-                  value={subtotalAmount}
+                  value={subtotalAmount === 0 ? '' : subtotalAmount}
                   onChange={(e) => recalculateTotals(Number(e.target.value), gstPercent, advanceAmount)}
+                  placeholder="0"
                   className="input-field text-xs font-mono"
                 />
               </div>
@@ -1119,8 +1120,9 @@ export const InvoicesManagementPage: React.FC = () => {
                   min={0}
                   max={100}
                   step="0.5"
-                  value={gstPercent}
+                  value={gstPercent === 0 ? '' : gstPercent}
                   onChange={(e) => recalculateTotals(subtotalAmount, Number(e.target.value), advanceAmount)}
+                  placeholder="0"
                   className="input-field text-xs font-mono"
                 />
               </div>
@@ -1138,8 +1140,9 @@ export const InvoicesManagementPage: React.FC = () => {
                   type="number"
                   min={0}
                   required
-                  value={totalAmount}
+                  value={totalAmount === 0 ? '' : totalAmount}
                   onChange={(e) => handleTotalChange(Number(e.target.value))}
+                  placeholder="0"
                   className="input-field text-xs font-mono font-bold"
                 />
               </div>
@@ -1149,8 +1152,9 @@ export const InvoicesManagementPage: React.FC = () => {
                 <input
                   type="number"
                   min={0}
-                  value={advanceAmount}
+                  value={advanceAmount === 0 ? '' : advanceAmount}
                   onChange={(e) => handleAdvanceChange(Number(e.target.value))}
+                  placeholder="0"
                   className={cn(
                     'input-field text-xs font-mono',
                     advanceExceedsTotal && 'border-rose-500 focus:border-rose-500'

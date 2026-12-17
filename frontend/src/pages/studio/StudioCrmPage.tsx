@@ -1560,8 +1560,9 @@ export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 
                   min={0}
                   max={100}
                   step="0.5"
-                  value={invoiceForm.taxPercent}
+                  value={invoiceForm.taxPercent === 0 ? '' : invoiceForm.taxPercent}
                   onChange={(e) => setInvoiceForm({ ...invoiceForm, taxPercent: Number(e.target.value) })}
+                  placeholder="0"
                   className="input-field text-xs font-mono"
                 />
               </div>
@@ -1570,8 +1571,9 @@ export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 
                 <input
                   type="number"
                   min={0}
-                  value={invoiceForm.advanceAmount}
+                  value={invoiceForm.advanceAmount === 0 ? '' : invoiceForm.advanceAmount}
                   onChange={(e) => setInvoiceForm({ ...invoiceForm, advanceAmount: Number(e.target.value) })}
+                  placeholder="0"
                   className="input-field text-xs font-mono"
                 />
               </div>
