@@ -23,7 +23,7 @@ import {
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { ProductDemoShowcase } from '@/components/public/ProductDemoShowcase';
-import { CANONICAL_PLANS, cn, formatINR } from '@/lib/constants';
+import { CANONICAL_PLANS, cn, formatINR, getPlanDisplayStorage } from '@/lib/constants';
 import { BillingCycle } from '@/types';
 
 const FEATURE_HIGHLIGHTS = [
@@ -337,6 +337,7 @@ export const HomePage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {CANONICAL_PLANS.map((plan) => {
                 const price = billingCycle === 'monthly' ? plan.monthlyPriceInr : plan.annualPriceInr;
+                const display = getPlanDisplayStorage(plan, billingCycle);
                 return (
                   <div
                     key={plan.id}
@@ -362,10 +363,10 @@ export const HomePage: React.FC = () => {
                         </span>
                       </div>
                       <div className="mt-3 text-xs font-mono text-[#60A5FA]">
-                        {plan.storageLabel} • {plan.galleryLabel}
+                        {display.storageLabel} • {plan.galleryLabel}
                       </div>
                       <ul className="mt-5 space-y-2.5">
-                        {plan.features.slice(0, 4).map((f) => (
+                        {display.features.slice(0, 4).map((f) => (
                           <li key={f} className="flex items-start gap-2 text-xs text-[#94A3B8]">
                             <Check className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
                             <span>{f}</span>

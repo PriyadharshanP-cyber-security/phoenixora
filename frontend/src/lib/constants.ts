@@ -8,13 +8,15 @@ export const CANONICAL_PLANS: PlanDefinition[] = [
     name: 'Starter',
     monthlyPriceInr: 1,
     annualPriceInr: 1499,
-    storageLimitBytes: 53687091200, // 50 GB
-    storageLabel: '50 GB',
+    storageLimitBytes: 21474836480, // 20 GB (monthly)
+    storageLabel: '20 GB',
+    annualStorageLimitBytes: 53687091200, // 50 GB (annual)
+    annualStorageLabel: '50 GB',
     galleryLimit: 10,
     galleryLabel: '10 Galleries',
     tagline: 'Built for solo wedding & portrait photographers.',
     features: [
-      '50 GB Cloudflare R2 cloud storage',
+      '20 GB Cloudflare R2 cloud storage',
       'Up to 10 active client galleries',
       'Up to 10 GB link-based file transfer',
       'Client photo selection & comments',
@@ -27,14 +29,14 @@ export const CANONICAL_PLANS: PlanDefinition[] = [
     name: 'Professional',
     monthlyPriceInr: 399,
     annualPriceInr: 3990,
-    storageLimitBytes: 107374182400, // 100 GB
-    storageLabel: '100 GB',
+    storageLimitBytes: 53687091200, // 50 GB
+    storageLabel: '50 GB',
     galleryLimit: -1,
     galleryLabel: 'Unlimited Galleries',
     tagline: 'Full proofing power, branding protection, and analytics.',
     popular: true,
     features: [
-      '100 GB Cloudflare R2 cloud storage',
+      '50 GB Cloudflare R2 cloud storage',
       'Unlimited client galleries',
       'Up to 25 GB link-based file transfer',
       'Custom watermark overlay protection',
@@ -48,15 +50,15 @@ export const CANONICAL_PLANS: PlanDefinition[] = [
     name: 'Business',
     monthlyPriceInr: 799,
     annualPriceInr: 7990,
-    storageLimitBytes: 322122547200, // 300 GB
-    storageLabel: '300 GB',
+    storageLimitBytes: 107374182400, // 100 GB
+    storageLabel: '100 GB',
     galleryLimit: -1,
     galleryLabel: 'Unlimited Galleries',
     tagline: 'Scale multi-shooter studios with white-label delivery.',
     features: [
-      '300 GB Cloudflare R2 cloud storage',
+      '100 GB Cloudflare R2 cloud storage',
       'Unlimited galleries & team members',
-      'Up to 50 GB link-based file transfer',
+      'Up to 25 GB link-based file transfer',
       'White-label client gallery portal',
       'Advanced revenue & client analytics',
       'Priority support & SLA onboarding',
@@ -70,6 +72,25 @@ export const PLAN_MAP: Record<PlanId, PlanDefinition> = {
   professional: CANONICAL_PLANS[1],
   business: CANONICAL_PLANS[2],
 };
+
+/** Resolve storage label and feature text for the selected billing cycle. */
+export function getPlanDisplayStorage(
+  plan: PlanDefinition,
+  cycle: 'monthly' | 'annual'
+): { storageLabel: string; features: string[] } {
+  if (cycle === 'annual' && plan.annualStorageLabel) {
+    const annualLabel = plan.annualStorageLabel;
+    return {
+      storageLabel: annualLabel,
+      features: (plan.features || []).map((f) =>
+        f.includes('Cloud Storage') || f.includes('cloud storage')
+          ? f.replace(plan.storageLabel, annualLabel)
+          : f
+      ),
+    };
+  }
+  return { storageLabel: plan.storageLabel, features: plan.features || [] };
+}
 
 export const RAW_EXTENSIONS = [
   '.cr2',

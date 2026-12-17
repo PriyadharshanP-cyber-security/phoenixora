@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, HelpCircle } from 'lucide-react';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { PublicFooter } from '@/components/layout/PublicFooter';
-import { CANONICAL_PLANS, cn, formatINR } from '@/lib/constants';
+import { CANONICAL_PLANS, cn, formatINR, getPlanDisplayStorage } from '@/lib/constants';
 import { BillingCycle } from '@/types';
 
 const COMPARISON_ROWS = [
@@ -80,6 +80,7 @@ export const PricingPage: React.FC = () => {
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             {CANONICAL_PLANS.map((plan) => {
               const price = cycle === 'monthly' ? plan.monthlyPriceInr : plan.annualPriceInr;
+              const display = getPlanDisplayStorage(plan, cycle);
               return (
                 <div
                   key={plan.id}
@@ -105,12 +106,12 @@ export const PricingPage: React.FC = () => {
                     </div>
 
                     <div className="mt-4 py-2 px-3 rounded-lg bg-[#080B14]/80 border border-white/10 text-xs font-mono text-[#60A5FA] flex items-center justify-between">
-                      <span>{plan.storageLabel}</span>
+                      <span>{display.storageLabel}</span>
                       <span>{plan.galleryLabel}</span>
                     </div>
 
                     <ul className="mt-6 space-y-3">
-                      {plan.features.map((feat) => (
+                      {display.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
                           <Check className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
                           <span>{feat}</span>

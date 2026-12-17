@@ -451,12 +451,18 @@ function normalizeGallery(raw: Record<string, unknown>): Gallery {
 
 function normalizePlan(raw: Record<string, unknown>): PlanDefinition {
   const storageLimitBytes = Number(raw.storageLimitBytes ?? raw.storageQuotaBytes ?? 0);
+  const annualStorageLimitBytesRaw = raw.annualStorageLimitBytes ?? raw.annualStorageQuotaBytes;
+  const annualStorageLimitBytes = annualStorageLimitBytesRaw ? Number(annualStorageLimitBytesRaw) : undefined;
   const galleryLimit = Number(raw.galleryLimit ?? raw.maxGalleries ?? 0);
   const gb = Math.round(storageLimitBytes / (1024 * 1024 * 1024));
+  const annualGb = annualStorageLimitBytes ? Math.round(annualStorageLimitBytes / (1024 * 1024 * 1024)) : undefined;
   return {
     ...(raw as unknown as PlanDefinition),
     storageLimitBytes,
     storageLabel: (raw.storageLabel as string | undefined) || `${gb} GB`,
+    annualStorageLimitBytes,
+    annualStorageLabel:
+      (raw.annualStorageLabel as string | undefined) || (annualGb ? `${annualGb} GB` : undefined),
     galleryLimit,
     galleryLabel:
       (raw.galleryLabel as string | undefined) ||

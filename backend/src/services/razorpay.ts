@@ -1,7 +1,15 @@
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import Razorpay from 'razorpay';
-import { BillingCycle, CANONICAL_PLANS, getPlanAmountInr, getPlanDefinition, getStarterTrialWindow, PlanId } from '../config/plans';
+import {
+  BillingCycle,
+  CANONICAL_PLANS,
+  getPlanAmountInr,
+  getPlanDefinition,
+  getPlanStorageQuotaBytes,
+  getStarterTrialWindow,
+  PlanId,
+} from '../config/plans';
 import { env, isRazorpayConfigured } from '../config/env';
 import {
   ISubscription,
@@ -688,6 +696,7 @@ export async function activateStudioPlan(params: {
   periodEnd?: Date;
 }): Promise<{ studio: IStudio | null; subscription: ISubscription }> {
   const plan = CANONICAL_PLANS[params.planId];
+  const quotaBytes = getPlanStorageQuotaBytes(params.planId, params.billingCycle);
   const now = params.periodStart || new Date();
   const days = params.billingCycle === 'annual' ? 365 : 30;
   const periodEnd = params.periodEnd || new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
@@ -702,7 +711,7 @@ export async function activateStudioPlan(params: {
         currentPeriodStart: now,
         currentPeriodEnd: params.planId === 'free' ? undefined : periodEnd,
         cancelAtPeriodEnd: false,
-        storageQuotaBytes: plan.storageQuotaBytes,
+        storageQuotaBytes: quotaBytes,
         maxGalleries: plan.maxGalleries,
         whiteLabelEnabled: plan.capabilities.whiteLabelGalleries,
         ...(params.razorpaySubscriptionId ? { razorpaySubscriptionId: params.razorpaySubscriptionId } : {}),
@@ -743,7 +752,7 @@ export async function activateStudioPlan(params: {
     { upsert: true, new: true }
   );
 
-  await syncStorageUsageQuota(params.studioId, plan.storageQuotaBytes);
+  await syncStorageUsageQuota(params.studioId, quotaBytes);
 
   if (studio) {
     await createNotification({

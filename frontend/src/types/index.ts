@@ -26,6 +26,8 @@ export interface PlanDefinition {
   annualPriceInr: number;
   storageLimitBytes: number;
   storageLabel: string;
+  annualStorageLimitBytes?: number;
+  annualStorageLabel?: string;
   galleryLimit: number; // -1 for unlimited
   galleryLabel: string;
   tagline: string;

@@ -8,6 +8,7 @@ export interface PlanDefinition {
   monthlyPriceInr: number;
   annualPriceInr: number;
   storageQuotaBytes: number;
+  annualStorageQuotaBytes?: number;
   maxGalleries: number; // -1 = unlimited
   maxTransferBytes: number;
   features: string[];
@@ -54,10 +55,11 @@ export const CANONICAL_PLANS: Record<PlanId, PlanDefinition> = {
     tagline: 'For solo photographers delivering polished client galleries',
     monthlyPriceInr: 1,
     annualPriceInr: 1499,
-    storageQuotaBytes: 53687091200, // 50 GB
+    storageQuotaBytes: 21474836480, // 20 GB (monthly)
+    annualStorageQuotaBytes: 53687091200, // 50 GB (annual)
     maxGalleries: 10,
     maxTransferBytes: 10737418240, // 10 GB
-    features: ['50 GB Cloud Storage', 'Up to 10 Client Galleries', 'Up to 10 GB File Transfer', 'Client Photo Selection', 'ZIP Archive Downloads'],
+    features: ['20 GB Cloud Storage', 'Up to 10 Client Galleries', 'Up to 10 GB File Transfer', 'Client Photo Selection', 'ZIP Archive Downloads'],
     capabilities: {
       photoSelection: true,
       zipDownloads: true,
@@ -76,12 +78,12 @@ export const CANONICAL_PLANS: Record<PlanId, PlanDefinition> = {
     tagline: 'Built for growing studios with brand protection & analytics',
     monthlyPriceInr: 399,
     annualPriceInr: 3990,
-    storageQuotaBytes: 107374182400, // 100 GB
+    storageQuotaBytes: 53687091200, // 50 GB
     maxGalleries: -1,
     maxTransferBytes: 26843545600, // 25 GB
     popular: true,
     features: [
-      '100 GB Cloud Storage',
+      '50 GB Cloud Storage',
       'Unlimited Client Galleries',
       'Up to 25 GB File Transfer',
       'Custom Watermarking',
@@ -106,13 +108,13 @@ export const CANONICAL_PLANS: Record<PlanId, PlanDefinition> = {
     tagline: 'Full studio suite with team seats, white-label & priority care',
     monthlyPriceInr: 799,
     annualPriceInr: 7990,
-    storageQuotaBytes: 322122547200, // 300 GB
+    storageQuotaBytes: 107374182400, // 100 GB
     maxGalleries: -1,
-    maxTransferBytes: 53687091200, // 50 GB
+    maxTransferBytes: 26843545600, // 25 GB
     features: [
-      '300 GB Cloud Storage',
+      '100 GB Cloud Storage',
       'Unlimited Client Galleries',
-      'Up to 50 GB File Transfer',
+      'Up to 25 GB File Transfer',
       'Studio Team Members',
       'White-Label Client Portals',
       'Advanced Revenue & Storage Analytics',
@@ -142,6 +144,14 @@ export function getPlanDefinition(planId: string): PlanDefinition {
     return CANONICAL_PLANS[planId as PlanId];
   }
   return CANONICAL_PLANS.starter;
+}
+
+export function getPlanStorageQuotaBytes(planId: string, billingCycle?: BillingCycle | string | null): number {
+  const plan = getPlanDefinition(planId);
+  if (billingCycle === 'annual' && plan.annualStorageQuotaBytes) {
+    return plan.annualStorageQuotaBytes;
+  }
+  return plan.storageQuotaBytes;
 }
 
 export function getStarterTrialWindow(createdAt?: string | Date | null): {

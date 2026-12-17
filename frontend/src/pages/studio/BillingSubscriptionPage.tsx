@@ -4,7 +4,7 @@ import { ApiError, api } from '@/lib/api';
 import { getStudioCache, setStudioCache, STUDIO_CACHE_KEYS } from '@/lib/studioCache';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { CANONICAL_PLANS, cn, formatDate, formatINR, PLAN_MAP } from '@/lib/constants';
+import { CANONICAL_PLANS, cn, formatDate, formatINR, getPlanDisplayStorage, PLAN_MAP } from '@/lib/constants';
 import { useTrialCountdown } from '@/lib/trialTimer';
 import { BillingCycle, PaymentRecord, PlanDefinition, PlanId, PlatformInvoice, Subscription } from '@/types';
 import { Modal } from '@/components/ui/Modal';
@@ -441,6 +441,7 @@ export const BillingSubscriptionPage: React.FC = () => {
             subscription.status === 'active';
           const isTrialOnThisPlan = isTrialing && subscription.planId === plan.id;
           const price = cycle === 'monthly' ? plan.monthlyPriceInr : plan.annualPriceInr;
+          const display = getPlanDisplayStorage(plan, cycle);
           return (
             <div
               key={plan.id}
@@ -465,10 +466,10 @@ export const BillingSubscriptionPage: React.FC = () => {
                   </span>
                 </p>
                 <p className="mt-1 text-xs font-mono text-[#60A5FA]">
-                  {plan.storageLabel} • {plan.galleryLabel}
+                  {display.storageLabel} • {plan.galleryLabel}
                 </p>
                 <ul className="mt-4 space-y-2">
-                  {(plan.features || []).map((f) => (
+                  {display.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-xs text-[#94A3B8]">
                       <Check className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
                       <span>{f}</span>
