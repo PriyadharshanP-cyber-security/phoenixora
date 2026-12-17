@@ -211,6 +211,21 @@ export const InvoicesManagementPage: React.FC = () => {
   const computedBalance = Math.max(0, Number(((Number(totalAmount) || 0) - (Number(advanceAmount) || 0)).toFixed(2)));
   const advanceExceedsTotal = (Number(advanceAmount) || 0) > (Number(totalAmount) || 0);
 
+  const parseAmountInput = (e: React.ChangeEvent<HTMLInputElement>, allowZero = false): number => {
+    const raw = e.target.value;
+    if (!raw) return 0;
+    const num = Math.max(0, Number(raw) || 0);
+    if (!allowZero && num === 0) {
+      e.target.value = '';
+      return 0;
+    }
+    const normalized = String(num);
+    if (raw !== normalized && !raw.endsWith('.')) {
+      e.target.value = normalized;
+    }
+    return num;
+  };
+
   const recalculateTotals = (nextSub: number, nextGstPct: number, nextAdv: number) => {
     const cleanSub = Math.max(0, Number(nextSub) || 0);
     const cleanPct = Math.max(0, Math.min(100, Number(nextGstPct) || 0));
@@ -1107,7 +1122,7 @@ export const InvoicesManagementPage: React.FC = () => {
                   type="number"
                   min={0}
                   value={subtotalAmount === 0 ? '' : subtotalAmount}
-                  onChange={(e) => recalculateTotals(Number(e.target.value), gstPercent, advanceAmount)}
+                  onChange={(e) => recalculateTotals(parseAmountInput(e), gstPercent, advanceAmount)}
                   placeholder="0"
                   className="input-field text-xs font-mono"
                 />
@@ -1121,7 +1136,7 @@ export const InvoicesManagementPage: React.FC = () => {
                   max={100}
                   step="0.5"
                   value={gstPercent === 0 ? '' : gstPercent}
-                  onChange={(e) => recalculateTotals(subtotalAmount, Number(e.target.value), advanceAmount)}
+                  onChange={(e) => recalculateTotals(subtotalAmount, parseAmountInput(e, true), advanceAmount)}
                   placeholder="0"
                   className="input-field text-xs font-mono"
                 />
@@ -1141,7 +1156,7 @@ export const InvoicesManagementPage: React.FC = () => {
                   min={0}
                   required
                   value={totalAmount === 0 ? '' : totalAmount}
-                  onChange={(e) => handleTotalChange(Number(e.target.value))}
+                  onChange={(e) => handleTotalChange(parseAmountInput(e))}
                   placeholder="0"
                   className="input-field text-xs font-mono font-bold"
                 />
@@ -1153,7 +1168,7 @@ export const InvoicesManagementPage: React.FC = () => {
                   type="number"
                   min={0}
                   value={advanceAmount === 0 ? '' : advanceAmount}
-                  onChange={(e) => handleAdvanceChange(Number(e.target.value))}
+                  onChange={(e) => handleAdvanceChange(parseAmountInput(e))}
                   placeholder="0"
                   className={cn(
                     'input-field text-xs font-mono',

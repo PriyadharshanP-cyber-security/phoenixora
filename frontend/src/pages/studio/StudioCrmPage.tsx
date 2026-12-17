@@ -1561,7 +1561,13 @@ export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 
                   max={100}
                   step="0.5"
                   value={invoiceForm.taxPercent === 0 ? '' : invoiceForm.taxPercent}
-                  onChange={(e) => setInvoiceForm({ ...invoiceForm, taxPercent: Number(e.target.value) })}
+                  onChange={(e) => {
+                    const num = Math.max(0, Number(e.target.value) || 0);
+                    if (e.target.value && e.target.value !== String(num) && !e.target.value.endsWith('.')) {
+                      e.target.value = String(num);
+                    }
+                    setInvoiceForm({ ...invoiceForm, taxPercent: num });
+                  }}
                   placeholder="0"
                   className="input-field text-xs font-mono"
                 />
@@ -1572,7 +1578,15 @@ export const StudioCrmPage: React.FC<{ initialTab?: CrmTab }> = ({ initialTab = 
                   type="number"
                   min={0}
                   value={invoiceForm.advanceAmount === 0 ? '' : invoiceForm.advanceAmount}
-                  onChange={(e) => setInvoiceForm({ ...invoiceForm, advanceAmount: Number(e.target.value) })}
+                  onChange={(e) => {
+                    const num = Math.max(0, Number(e.target.value) || 0);
+                    if (num === 0) {
+                      e.target.value = '';
+                    } else if (e.target.value !== String(num) && !e.target.value.endsWith('.')) {
+                      e.target.value = String(num);
+                    }
+                    setInvoiceForm({ ...invoiceForm, advanceAmount: num });
+                  }}
                   placeholder="0"
                   className="input-field text-xs font-mono"
                 />
