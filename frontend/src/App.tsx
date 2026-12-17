@@ -25,6 +25,7 @@ import {
 
 // Protected Studio Workspace
 import { StudioDashboardPage } from '@/pages/studio/StudioDashboardPage';
+import { StudioProfilePage } from '@/pages/studio/StudioProfilePage';
 import { ClientGalleriesPage } from '@/pages/studio/ClientGalleriesPage';
 import { GalleryDetailPage } from '@/pages/studio/GalleryDetailPage';
 import { StudioCrmPage } from '@/pages/studio/StudioCrmPage';
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
               <Route path="storage" element={<StorageManagementPage />} />
               <Route path="transfers" element={<FileTransferPage />} />
               <Route path="flipbooks" element={<FlipbooksPage />} />
+              <Route path="profile" element={<StudioProfilePage />} />
               <Route path="billing" element={<BillingSubscriptionPage />} />
             </Route>
 

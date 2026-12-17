@@ -6,9 +6,9 @@ import { PublicFooter } from '@/components/layout/PublicFooter';
 import { CANONICAL_PLANS, cn, formatINR, getPlanDisplayStorage } from '@/lib/constants';
 import { BillingCycle } from '@/types';
 
-const COMPARISON_ROWS = [
-  { label: 'Cloudflare R2 Storage', values: ['50 GB', '100 GB', '300 GB'] },
+const COMPARISON_ROWS_BASE = [
   { label: 'Active Client Galleries', values: ['10', 'Unlimited', 'Unlimited'] },
+  { label: 'File Transfer Limit', values: ['10 GB', '25 GB', '25 GB'] },
   { label: 'Client Photo Selection & Comments', values: ['Yes', 'Yes', 'Yes'] },
   { label: 'Streaming ZIP Downloads', values: ['Yes', 'Yes', 'Yes'] },
   { label: 'Password Protection & Link Expiry', values: ['—', 'Yes', 'Yes'] },
@@ -32,7 +32,7 @@ export const PricingPage: React.FC = () => {
               Simple INR pricing. Zero egress surprises.
             </h1>
             <p className="mt-4 text-sm sm:text-base text-[#94A3B8]">
-              Start with a 10-day free Starter trial (50 GB &amp; 10 galleries) and upgrade seamlessly via Razorpay as your client archive grows.
+              Start with a 10-day free Starter trial (20 GB &amp; 10 galleries) and upgrade seamlessly via Razorpay as your client archive grows.
             </p>
 
             {/* Compact Opening Offer */}
@@ -152,7 +152,13 @@ export const PricingPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                  {COMPARISON_ROWS.map((row) => (
+                  {[
+                    {
+                      label: 'Cloudflare R2 Storage',
+                      values: cycle === 'annual' ? ['50 GB', '50 GB', '100 GB'] : ['20 GB', '50 GB', '100 GB'],
+                    },
+                    ...COMPARISON_ROWS_BASE,
+                  ].map((row) => (
                     <tr key={row.label} className="hover:bg-white/[0.02]">
                       <td className="py-3.5 px-6 text-[#94A3B8] font-medium">{row.label}</td>
                       {row.values.map((val, i) => (
@@ -170,7 +176,7 @@ export const PricingPage: React.FC = () => {
           <div className="mt-10 glass-panel p-6 flex items-start gap-3">
             <HelpCircle className="w-5 h-5 text-[#3B82F6] shrink-0 mt-0.5" />
             <p className="text-xs sm:text-sm text-[#94A3B8]">
-              Need custom enterprise storage above 300 GB or migration help?{' '}
+              Need custom enterprise storage above 100 GB or migration help?{' '}
               <Link to="/contact" className="text-[#F59E0B] hover:underline font-semibold">
                 Contact our studio team
               </Link>

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
   BookOpen,
+  Building2,
   CalendarDays,
   CalendarRange,
   CreditCard,
@@ -33,6 +34,7 @@ const STUDIO_NAV = [
   { to: '/studio/storage', label: 'Storage', icon: HardDrive },
   { to: '/studio/transfers', label: 'File Transfer', icon: Send },
   { to: '/studio/flipbooks', label: 'Flipbooks', icon: BookOpen },
+  { to: '/studio/profile', label: 'Studio Profile', icon: Building2 },
   { to: '/studio/billing', label: 'Billing & Plans', icon: CreditCard },
 ];
 

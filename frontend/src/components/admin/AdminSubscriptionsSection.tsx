@@ -132,9 +132,9 @@ export const AdminSubscriptionsSection: React.FC<{
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         {[
-          { id: 'starter' as PlanId, name: 'STARTER', price: '₹149/mo', storage: '25 GB' },
-          { id: 'professional' as PlanId, name: 'PROFESSIONAL', price: '₹399/mo', storage: '100 GB' },
-          { id: 'business' as PlanId, name: 'BUSINESS', price: '₹799/mo', storage: '300 GB' },
+          { id: 'starter' as PlanId, name: 'STARTER', price: '₹1/mo', storage: '20 GB' },
+          { id: 'professional' as PlanId, name: 'PROFESSIONAL', price: '₹399/mo', storage: '50 GB' },
+          { id: 'business' as PlanId, name: 'BUSINESS', price: '₹799/mo', storage: '100 GB' },
         ].map((p) => {
           const count = planCounts[p.id];
           return (
@@ -271,9 +271,9 @@ export const AdminSubscriptionsSection: React.FC<{
                 onChange={(e) => setNewPlan(e.target.value as PlanId)}
                 className="input-field"
               >
-                <option value="starter">Starter (₹149/mo — 25 GB)</option>
-                <option value="professional">Professional (₹399/mo — 100 GB)</option>
-                <option value="business">Business (₹799/mo — 300 GB)</option>
+                <option value="starter">Starter (₹1/mo — 20 GB)</option>
+                <option value="professional">Professional (₹399/mo — 50 GB)</option>
+                <option value="business">Business (₹799/mo — 100 GB)</option>
               </select>
             </div>
             <div>

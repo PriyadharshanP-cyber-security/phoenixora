@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { IStudio, StorageUsage, Studio, Subscription, User } from '../models';
 import { CANONICAL_PLANS, getStarterTrialWindow } from '../config/plans';
 import { env } from '../config/env';
-import { AuthenticatedRequest, requireAuth } from '../middleware/auth';
+import { AuthenticatedRequest, requireAuth, requireRole, resolveStudioId } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/errorHandler';
 import { authLimiter } from '../middleware/rateLimiter';
 import {
@@ -431,6 +431,73 @@ router.post(
     });
 
     res.json({ success: true, trusted: true });
+  })
+);
+
+const studioProfileSchema = z.object({
+  studioName: z.string().trim().min(1).max(140),
+  phone: z.string().trim().max(40).optional().default(''),
+  email: z.string().trim().max(140).optional().default(''),
+  address: z.string().trim().max(400).optional().default(''),
+  logoUrl: z.string().trim().max(600000).optional().default(''),
+});
+
+router.get(
+  '/studio-profile',
+  requireAuth,
+  requireRole('studio_owner', 'studio_team', 'super_admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studioId = resolveStudioId(req);
+    const studio = await Studio.findById(studioId).lean();
+    if (!studio) throw new AppError('Studio not found.', 404, 'STUDIO_NOT_FOUND');
+
+    res.json({
+      success: true,
+      studioDetails: {
+        studioName: studio.name || '',
+        logoUrl: studio.logoUrl || '',
+        address: studio.address || '',
+        phone: studio.phone || '',
+        email: studio.contactEmail || '',
+      },
+    });
+  })
+);
+
+router.patch(
+  '/studio-profile',
+  requireAuth,
+  requireRole('studio_owner', 'super_admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studioId = resolveStudioId(req);
+    const body = studioProfileSchema.parse(req.body);
+
+    const updated = await Studio.findByIdAndUpdate(
+      studioId,
+      {
+        $set: {
+          name: body.studioName,
+          phone: body.phone || '',
+          contactEmail: body.email || '',
+          address: body.address || '',
+          logoUrl: body.logoUrl || '',
+        },
+      },
+      { new: true }
+    ).lean();
+
+    if (!updated) throw new AppError('Studio not found.', 404, 'STUDIO_NOT_FOUND');
+
+    res.json({
+      success: true,
+      studioDetails: {
+        studioName: updated.name || '',
+        logoUrl: updated.logoUrl || '',
+        address: updated.address || '',
+        phone: updated.phone || '',
+        email: updated.contactEmail || '',
+      },
+    });
   })
 );
 

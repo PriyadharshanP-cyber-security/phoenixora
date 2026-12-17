@@ -20,6 +20,7 @@ export const STUDIO_CACHE_KEYS = {
   transferMaxBytes: 'studio:transferMaxBytes',
   dashboardOverview: 'studio:dashboard:overview',
   storageSummary: 'studio:storage:summary',
+  studioProfile: 'studio:profile',
 } as const;
 
 export function getStudioCache<T>(key: string): T | undefined {

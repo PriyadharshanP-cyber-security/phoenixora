@@ -87,7 +87,7 @@ const HOW_IT_WORKS = [
   {
     step: '04',
     title: 'Invoice & Scale',
-    desc: 'Convert bookings into paid invoices inside Studio CRM and expand storage anytime from 25 GB up to 300 GB.',
+    desc: 'Convert bookings into paid invoices inside Studio CRM and expand storage anytime from 20 GB up to 100 GB.',
     icon: CalendarDays,
   },
 ];
@@ -103,7 +103,7 @@ const DEMO_TESTIMONIALS = [
     name: 'Meera Nair',
     studio: 'Lumen & Grace Portraits, Kochi',
     quote:
-      'Resumable RAW uploads and built-in INR Razorpay billing make scaling from 25 GB to 100 GB effortless during peak season.',
+      'Resumable RAW uploads and built-in INR Razorpay billing make scaling from 20 GB to 100 GB effortless during peak season.',
   },
   {
     name: 'Rohan & Dev Studio',
@@ -128,7 +128,7 @@ const FAQS = [
   },
   {
     q: 'Can I switch between Monthly and Annual plans anytime?',
-    a: 'Yes. Every new studio owner starts with a 10-day free Starter trial (25 GB & 10 galleries) and can upgrade or switch cycles between Starter (₹149/mo), Professional (₹399/mo), and Business (₹799/mo) directly from Studio Billing.',
+    a: 'Yes. Every new studio owner starts with a 10-day free Starter trial (20 GB & 10 galleries) and can upgrade or switch cycles between Starter (₹1/mo), Professional (₹399/mo), and Business (₹799/mo) directly from Studio Billing.',
   },
 ];
 

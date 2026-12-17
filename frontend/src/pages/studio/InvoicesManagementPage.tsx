@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Download,
@@ -109,6 +110,7 @@ export const InvoicesManagementPage: React.FC = () => {
   // Create / Edit Form Modal
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<StudioInvoice | null>(null);
+  const [editingStudioDetails, setEditingStudioDetails] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [invoiceNumber, setInvoiceNumber] = useState('PNX-INV-0001');
@@ -239,6 +241,23 @@ export const InvoicesManagementPage: React.FC = () => {
 
   const openCreateModal = async () => {
     setEditing(null);
+    setEditingStudioDetails(false);
+    const cachedProfile = getStudioCache<{
+      studioName?: string;
+      logoUrl?: string;
+      address?: string;
+      phone?: string;
+      email?: string;
+    }>(STUDIO_CACHE_KEYS.studioProfile);
+    if (cachedProfile) {
+      setStudioDetails({
+        studioName: cachedProfile.studioName || '',
+        logoUrl: cachedProfile.logoUrl || '',
+        address: cachedProfile.address || '',
+        phone: cachedProfile.phone || '',
+        email: cachedProfile.email || '',
+      });
+    }
     setSelectedClientId('');
     setCustomerDetails({ name: '', email: '', phone: '', address: '' });
     setInvoiceDate(todayIsoDate());
@@ -265,13 +284,15 @@ export const InvoicesManagementPage: React.FC = () => {
         api.crm.listBookings().catch(() => crmBookings),
       ]);
       setInvoiceNumber(nextRes.nextInvoiceNumber || 'PNX-INV-0001');
-      setStudioDetails({
+      const nextDetails = {
         studioName: nextRes.studioDetails.studioName || '',
         logoUrl: nextRes.studioDetails.logoUrl || '',
         address: nextRes.studioDetails.address || '',
         phone: nextRes.studioDetails.phone || '',
         email: nextRes.studioDetails.email || '',
-      });
+      };
+      setStudioDetails(nextDetails);
+      setStudioCache(STUDIO_CACHE_KEYS.studioProfile, nextDetails);
       setActiveEvents(evList);
       setCrmClients(clientList);
       setCrmBookings(bookingList);
@@ -781,10 +802,51 @@ export const InvoicesManagementPage: React.FC = () => {
         <form onSubmit={handleSaveInvoice} className="space-y-6">
           {/* 1. STUDIO DETAILS */}
           <section className="rounded-xl bg-[#080B14]/70 border border-white/10 p-4 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-              1. Studio Details
-            </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                1. Studio Details
+              </h4>
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/studio/profile"
+                  className="text-[11px] text-[#60A5FA] hover:underline"
+                >
+                  Manage Studio Profile
+                </Link>
+                {!editing && studioDetails.studioName.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingStudioDetails((v) => !v)}
+                    className="text-[11px] text-[#FBBF24] hover:underline"
+                  >
+                    {editingStudioDetails ? 'Hide Fields' : 'Edit for this invoice'}
+                  </button>
+                )}
+              </div>
+            </div>
 
+            {!editing && !editingStudioDetails && studioDetails.studioName.trim() ? (
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-[#111827]/70 border border-white/10">
+                {studioDetails.logoUrl ? (
+                  <img
+                    src={studioDetails.logoUrl}
+                    alt="Studio Logo"
+                    className="w-10 h-10 rounded-lg object-contain bg-white p-1 border border-white/15 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-lg bg-[#080B14] border border-white/15 flex items-center justify-center text-xs font-bold text-[#F59E0B] shrink-0">
+                    {studioDetails.studioName.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 text-xs">
+                  <p className="font-semibold text-[#F8FAFC] truncate">{studioDetails.studioName}</p>
+                  <p className="text-[#94A3B8] truncate">
+                    {[studioDetails.phone, studioDetails.email, studioDetails.address].filter(Boolean).join(' • ') ||
+                      'Auto-filled from your Studio Profile'}
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
               <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -882,6 +944,7 @@ export const InvoicesManagementPage: React.FC = () => {
                 />
               </div>
             </div>
+            )}
           </section>
 
           {/* 2. CUSTOMER DETAILS */}

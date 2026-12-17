@@ -593,6 +593,29 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ token }),
       }),
+    getStudioProfile: async (): Promise<InvoiceStudioDetails> => {
+      const res = await apiRequest<{ studioDetails?: InvoiceStudioDetails }>('/auth/studio-profile');
+      return {
+        studioName: res.studioDetails?.studioName || '',
+        logoUrl: res.studioDetails?.logoUrl || '',
+        address: res.studioDetails?.address || '',
+        phone: res.studioDetails?.phone || '',
+        email: res.studioDetails?.email || '',
+      };
+    },
+    updateStudioProfile: async (payload: InvoiceStudioDetails): Promise<InvoiceStudioDetails> => {
+      const res = await apiRequest<{ studioDetails?: InvoiceStudioDetails }>('/auth/studio-profile', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      return {
+        studioName: res.studioDetails?.studioName || '',
+        logoUrl: res.studioDetails?.logoUrl || '',
+        address: res.studioDetails?.address || '',
+        phone: res.studioDetails?.phone || '',
+        email: res.studioDetails?.email || '',
+      };
+    },
   },
 
   dashboard: {

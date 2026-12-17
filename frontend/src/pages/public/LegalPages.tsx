@@ -81,7 +81,7 @@ export const TermsPage: React.FC = () => (
       },
       {
         heading: '3. Storage Quotas, Subscriptions & Grace Periods',
-        body: 'Each plan enforces an allocated storage quota (25 GB Starter / 10-Day Trial, 100 GB Professional, 300 GB Business) and active gallery limit. If a trial or paid subscription lapses, upload creation is restricted until upgraded or renewed.',
+        body: 'Each plan enforces an allocated storage quota (20 GB Starter / 10-Day Trial, 50 GB Professional, 100 GB Business) and active gallery limit. If a trial or paid subscription lapses, upload creation is restricted until upgraded or renewed.',
       },
       {
         heading: '4. Acceptable Use',
