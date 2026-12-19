@@ -382,7 +382,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email: payload.email.trim(),
           password: payload.password,
           options: {
-            emailRedirectTo: `${window.location.origin}/verify-email`,
             data: {
               full_name: fullName,
               phone_number: phoneNumber,
@@ -394,6 +393,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (error) throw error;
         if (!data.user) throw new Error('Supabase did not return a registered user.');
         const duplicateEmail = !data.session && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+        if (duplicateEmail) {
+          throw new Error('An account with this email already exists. Please sign in instead.');
+        }
 
         if (data.session) {
           const profile = await resolveSessionUser(data.session);
@@ -416,9 +418,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return {
           user: unverifiedUser,
           requiresEmailVerification: true,
-          message: duplicateEmail
-            ? 'If this email can be registered, an OTP will be sent to your email. If you already have an account, sign in instead.'
-            : 'Account created. Enter the OTP sent to your email to verify your account.',
+          message: 'Account created. Enter the OTP sent to your email to verify your account.',
         };
       } finally {
         authActionInProgress.current = false;
