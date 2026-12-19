@@ -15,6 +15,8 @@ export * from './Submission';
 export * from './Comment';
 export * from './Booking';
 export * from './Event';
+export * from './Service';
+export * from './Package';
 export * from './Invoice';
 export * from './Payment';
 export * from './PlatformInvoice';

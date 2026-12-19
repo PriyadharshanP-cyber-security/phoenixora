@@ -29,7 +29,8 @@ import { StudioProfilePage } from '@/pages/studio/StudioProfilePage';
 import { ClientGalleriesPage } from '@/pages/studio/ClientGalleriesPage';
 import { GalleryDetailPage } from '@/pages/studio/GalleryDetailPage';
 import { StudioCrmPage } from '@/pages/studio/StudioCrmPage';
-import { EventsManagementPage } from '@/pages/studio/EventsManagementPage';
+import { ServicesManagementPage } from '@/pages/studio/ServicesManagementPage';
+import { PackagesManagementPage } from '@/pages/studio/PackagesManagementPage';
 import { InvoicesManagementPage } from '@/pages/studio/InvoicesManagementPage';
 import { StorageManagementPage } from '@/pages/studio/StorageManagementPage';
 import { FileTransferPage } from '@/pages/studio/FileTransferPage';
@@ -78,7 +79,9 @@ export const App: React.FC = () => {
               <Route path="photos" element={<Navigate to="/studio/galleries" replace />} />
               <Route path="galleries" element={<ClientGalleriesPage />} />
               <Route path="galleries/:id" element={<GalleryDetailPage />} />
-              <Route path="events" element={<EventsManagementPage />} />
+              <Route path="events" element={<Navigate to="/studio/services" replace />} />
+              <Route path="services" element={<ServicesManagementPage />} />
+              <Route path="packages" element={<PackagesManagementPage />} />
               <Route path="invoices" element={<InvoicesManagementPage />} />
               <Route path="bookings" element={<StudioCrmPage initialTab="bookings" />} />
               <Route path="crm" element={<StudioCrmPage />} />

@@ -5,16 +5,17 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
-  CalendarRange,
   CreditCard,
   FolderHeart,
   HardDrive,
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Receipt,
   Send,
   Users,
+  Wrench,
   X,
 } from 'lucide-react';
 import { PhoenixLogo } from '@/components/brand/PhoenixLogo';
@@ -27,7 +28,8 @@ import { CrmNotification } from '@/types';
 const STUDIO_NAV = [
   { to: '/studio/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/studio/galleries', label: 'Client Galleries', icon: FolderHeart },
-  { to: '/studio/events', label: 'Events', icon: CalendarRange },
+  { to: '/studio/services', label: 'Services', icon: Wrench },
+  { to: '/studio/packages', label: 'Packages', icon: Package },
   { to: '/studio/bookings', label: 'Client Booking', icon: CalendarDays },
   { to: '/studio/invoices', label: 'Invoices', icon: Receipt },
   { to: '/studio/crm', label: 'Studio CRM', icon: Users },

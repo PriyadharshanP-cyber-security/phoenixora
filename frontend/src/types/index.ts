@@ -632,6 +632,47 @@ export interface StudioEvent {
   updatedAt?: string;
 }
 
+export type StudioServiceStatus = 'active' | 'inactive';
+export type ServiceCaseType = 'upper' | 'lower' | 'title' | 'sentence';
+
+export interface ServicePreset {
+  name: string;
+  code: string;
+  description: string;
+  defaultSelected?: boolean;
+}
+
+export interface StudioService {
+  id: string;
+  _id?: string;
+  studioId?: string;
+  name: string;
+  code: string;
+  description?: string;
+  price?: number | null;
+  status: StudioServiceStatus;
+  isDefault?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type StudioPackageStatus = 'active' | 'inactive';
+
+export interface StudioPackage {
+  id: string;
+  _id?: string;
+  studioId?: string;
+  name: string;
+  category: string;
+  price: number;
+  items: string[];
+  description?: string;
+  status: StudioPackageStatus;
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface InvoiceStudioDetails {
   studioName: string;
   logoUrl?: string;

@@ -37,11 +37,17 @@ import {
   PlatformInvoice,
   PublicGalleryPayload,
   SaasBillingSettings,
+  ServiceCaseType,
+  ServicePreset,
   StorageSummary,
   StudioEvent,
   StudioEventStatus,
   StudioInvoice,
   StudioInvoicePaymentStatus,
+  StudioPackage,
+  StudioPackageStatus,
+  StudioService,
+  StudioServiceStatus,
   Subscription,
   SystemConfig,
   User,
@@ -1977,6 +1983,251 @@ export const api = {
       };
     },
     delete: (id: string) => apiRequest<{ message?: string }>(`/events/${id}`, { method: 'DELETE' }),
+  },
+
+  services: {
+    list: async (params?: {
+      search?: string;
+      status?: 'all' | StudioServiceStatus;
+    }): Promise<{ services: StudioService[]; presets: ServicePreset[] }> => {
+      const qs = new URLSearchParams();
+      if (params?.search) qs.set('search', params.search);
+      if (params?.status && params.status !== 'all') qs.set('status', params.status);
+      const q = qs.toString();
+      const res = await apiRequest<{
+        services?: Array<Record<string, unknown>>;
+        presets?: ServicePreset[];
+      }>(`/services${q ? `?${q}` : ''}`);
+      const list = Array.isArray(res.services) ? res.services : [];
+      return {
+        services: list.map((svc) => ({
+          id: String(svc.id || svc._id || ''),
+          _id: svc._id ? String(svc._id) : undefined,
+          studioId: svc.studioId ? String(svc.studioId) : undefined,
+          name: String(svc.name || ''),
+          code: String(svc.code || ''),
+          description: String(svc.description || ''),
+          price: svc.price !== undefined && svc.price !== null ? Number(svc.price) : null,
+          status: (svc.status as StudioServiceStatus) || 'active',
+          isDefault: Boolean(svc.isDefault),
+          createdAt: svc.createdAt as string | undefined,
+          updatedAt: svc.updatedAt as string | undefined,
+        })),
+        presets: Array.isArray(res.presets) ? res.presets : [],
+      };
+    },
+    create: async (payload: {
+      name: string;
+      code?: string;
+      description?: string;
+      price?: number | null;
+      status?: StudioServiceStatus;
+    }): Promise<StudioService> => {
+      const res = await apiRequest<{ service?: Record<string, unknown> } & Record<string, unknown>>('/services', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const svc = (res.service || res) as Record<string, unknown>;
+      return {
+        id: String(svc.id || svc._id || ''),
+        _id: svc._id ? String(svc._id) : undefined,
+        name: String(svc.name || payload.name),
+        code: String(svc.code || payload.code || ''),
+        description: String(svc.description || ''),
+        price: svc.price !== undefined && svc.price !== null ? Number(svc.price) : null,
+        status: (svc.status as StudioServiceStatus) || 'active',
+        isDefault: Boolean(svc.isDefault),
+        createdAt: svc.createdAt as string | undefined,
+      };
+    },
+    bulkAdd: async (
+      items: Array<{ name: string; code?: string; description?: string; price?: number | null }>
+    ): Promise<{ addedCount: number; services: StudioService[] }> => {
+      const res = await apiRequest<{ addedCount?: number; services?: Array<Record<string, unknown>> }>(
+        '/services/bulk',
+        {
+          method: 'POST',
+          body: JSON.stringify({ items }),
+        }
+      );
+      const list = Array.isArray(res.services) ? res.services : [];
+      return {
+        addedCount: Number(res.addedCount || 0),
+        services: list.map((svc) => ({
+          id: String(svc.id || svc._id || ''),
+          _id: svc._id ? String(svc._id) : undefined,
+          name: String(svc.name || ''),
+          code: String(svc.code || ''),
+          description: String(svc.description || ''),
+          price: svc.price !== undefined && svc.price !== null ? Number(svc.price) : null,
+          status: (svc.status as StudioServiceStatus) || 'active',
+          isDefault: Boolean(svc.isDefault),
+        })),
+      };
+    },
+    renameCase: async (caseType: ServiceCaseType): Promise<StudioService[]> => {
+      const res = await apiRequest<{ services?: Array<Record<string, unknown>> }>('/services/rename-case', {
+        method: 'POST',
+        body: JSON.stringify({ caseType }),
+      });
+      const list = Array.isArray(res.services) ? res.services : [];
+      return list.map((svc) => ({
+        id: String(svc.id || svc._id || ''),
+        _id: svc._id ? String(svc._id) : undefined,
+        name: String(svc.name || ''),
+        code: String(svc.code || ''),
+        description: String(svc.description || ''),
+        price: svc.price !== undefined && svc.price !== null ? Number(svc.price) : null,
+        status: (svc.status as StudioServiceStatus) || 'active',
+        isDefault: Boolean(svc.isDefault),
+      }));
+    },
+    update: async (
+      id: string,
+      payload: Partial<{
+        name: string;
+        code: string;
+        description: string;
+        price: number | null;
+        status: StudioServiceStatus;
+      }>
+    ): Promise<StudioService> => {
+      const res = await apiRequest<{ service?: Record<string, unknown> } & Record<string, unknown>>(
+        `/services/${id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        }
+      );
+      const svc = (res.service || res) as Record<string, unknown>;
+      return {
+        id: String(svc.id || svc._id || id),
+        _id: svc._id ? String(svc._id) : undefined,
+        name: String(svc.name || ''),
+        code: String(svc.code || ''),
+        description: String(svc.description || ''),
+        price: svc.price !== undefined && svc.price !== null ? Number(svc.price) : null,
+        status: (svc.status as StudioServiceStatus) || 'active',
+        isDefault: Boolean(svc.isDefault),
+      };
+    },
+    delete: (id: string) => apiRequest<{ success: boolean }>(`/services/${id}`, { method: 'DELETE' }),
+  },
+
+  packages: {
+    list: async (params?: {
+      category?: string;
+      status?: 'all' | StudioPackageStatus;
+    }): Promise<{ packages: StudioPackage[]; categories: string[] }> => {
+      const qs = new URLSearchParams();
+      if (params?.category && params.category !== 'all') qs.set('category', params.category);
+      if (params?.status && params.status !== 'all') qs.set('status', params.status);
+      const q = qs.toString();
+      const res = await apiRequest<{
+        packages?: Array<Record<string, unknown>>;
+        categories?: string[];
+      }>(`/packages${q ? `?${q}` : ''}`);
+      const list = Array.isArray(res.packages) ? res.packages : [];
+      return {
+        packages: list.map((pkg) => ({
+          id: String(pkg.id || pkg._id || ''),
+          _id: pkg._id ? String(pkg._id) : undefined,
+          studioId: pkg.studioId ? String(pkg.studioId) : undefined,
+          name: String(pkg.name || ''),
+          category: String(pkg.category || 'Wedding'),
+          price: Number(pkg.price || 0),
+          items: Array.isArray(pkg.items) ? pkg.items.map(String) : [],
+          description: String(pkg.description || ''),
+          status: (pkg.status as StudioPackageStatus) || 'active',
+          sortOrder: Number(pkg.sortOrder || 0),
+          createdAt: pkg.createdAt as string | undefined,
+          updatedAt: pkg.updatedAt as string | undefined,
+        })),
+        categories: Array.isArray(res.categories) ? res.categories : [],
+      };
+    },
+    create: async (payload: {
+      name: string;
+      category: string;
+      price: number;
+      items: string[];
+      description?: string;
+      status?: StudioPackageStatus;
+    }): Promise<StudioPackage> => {
+      const res = await apiRequest<{ package?: Record<string, unknown> } & Record<string, unknown>>('/packages', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const pkg = (res.package || res) as Record<string, unknown>;
+      return {
+        id: String(pkg.id || pkg._id || ''),
+        _id: pkg._id ? String(pkg._id) : undefined,
+        name: String(pkg.name || payload.name),
+        category: String(pkg.category || payload.category),
+        price: Number(pkg.price ?? payload.price),
+        items: Array.isArray(pkg.items) ? pkg.items.map(String) : payload.items,
+        description: String(pkg.description || ''),
+        status: (pkg.status as StudioPackageStatus) || 'active',
+        sortOrder: Number(pkg.sortOrder || 0),
+      };
+    },
+    update: async (
+      id: string,
+      payload: Partial<{
+        name: string;
+        category: string;
+        price: number;
+        items: string[];
+        description: string;
+        status: StudioPackageStatus;
+      }>
+    ): Promise<StudioPackage> => {
+      const res = await apiRequest<{ package?: Record<string, unknown> } & Record<string, unknown>>(
+        `/packages/${id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        }
+      );
+      const pkg = (res.package || res) as Record<string, unknown>;
+      return {
+        id: String(pkg.id || pkg._id || id),
+        _id: pkg._id ? String(pkg._id) : undefined,
+        name: String(pkg.name || ''),
+        category: String(pkg.category || 'Wedding'),
+        price: Number(pkg.price || 0),
+        items: Array.isArray(pkg.items) ? pkg.items.map(String) : [],
+        description: String(pkg.description || ''),
+        status: (pkg.status as StudioPackageStatus) || 'active',
+        sortOrder: Number(pkg.sortOrder || 0),
+      };
+    },
+    reorder: async (orderedIds: string[]): Promise<StudioPackage[]> => {
+      const res = await apiRequest<{ packages?: Array<Record<string, unknown>> }>('/packages/reorder', {
+        method: 'PATCH',
+        body: JSON.stringify({ orderedIds }),
+      });
+      const list = Array.isArray(res.packages) ? res.packages : [];
+      return list.map((pkg) => ({
+        id: String(pkg.id || pkg._id || ''),
+        _id: pkg._id ? String(pkg._id) : undefined,
+        name: String(pkg.name || ''),
+        category: String(pkg.category || 'Wedding'),
+        price: Number(pkg.price || 0),
+        items: Array.isArray(pkg.items) ? pkg.items.map(String) : [],
+        description: String(pkg.description || ''),
+        status: (pkg.status as StudioPackageStatus) || 'active',
+        sortOrder: Number(pkg.sortOrder || 0),
+      }));
+    },
+    updateCategories: async (categories: string[]): Promise<string[]> => {
+      const res = await apiRequest<{ categories?: string[] }>('/packages/categories', {
+        method: 'PUT',
+        body: JSON.stringify({ categories }),
+      });
+      return Array.isArray(res.categories) ? res.categories : categories;
+    },
+    delete: (id: string) => apiRequest<{ success: boolean }>(`/packages/${id}`, { method: 'DELETE' }),
   },
 
   invoices: {

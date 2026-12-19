@@ -32,6 +32,9 @@ export interface IStudio extends Document {
   logoUrl?: string;
   invoiceSeq: number;
   eventsInitialized: boolean;
+  servicesInitialized: boolean;
+  packagesInitialized: boolean;
+  packageCategories: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -81,6 +84,12 @@ const StudioSchema = new Schema<IStudio>(
     logoUrl: { type: String },
     invoiceSeq: { type: Number, default: 0, min: 0 },
     eventsInitialized: { type: Boolean, default: false },
+    servicesInitialized: { type: Boolean, default: false },
+    packagesInitialized: { type: Boolean, default: false },
+    packageCategories: {
+      type: [String],
+      default: ['Wedding', 'Pre-Wedding', 'Engagement', 'Birthday', 'Baby & Maternity', 'Corporate'],
+    },
   },
   { timestamps: true }
 );

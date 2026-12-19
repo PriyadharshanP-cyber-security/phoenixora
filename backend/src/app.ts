@@ -13,6 +13,8 @@ import galleriesRoutes from './routes/galleries.routes';
 import publicGalleriesRoutes from './routes/publicGalleries.routes';
 import crmRoutes from './routes/crm.routes';
 import eventsRoutes from './routes/events.routes';
+import servicesRoutes from './routes/services.routes';
+import packagesRoutes from './routes/packages.routes';
 import invoicesRoutes from './routes/invoices.routes';
 import storageRoutes from './routes/storage.routes';
 import transfersRoutes from './routes/transfers.routes';
@@ -101,6 +103,8 @@ function isAllowedCorsOrigin(origin: string): boolean {
   app.use('/api/public', publicContactRoutes);
   app.use('/api/crm', crmRoutes);
   app.use('/api/events', eventsRoutes);
+  app.use('/api/services', servicesRoutes);
+  app.use('/api/packages', packagesRoutes);
   app.use('/api/invoices', invoicesRoutes);
   app.use('/api/storage', storageRoutes);
   app.use('/api/transfers', transfersRoutes);
