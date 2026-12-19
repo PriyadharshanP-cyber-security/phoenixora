@@ -19,6 +19,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<LoginResult>;
   verifyNewDeviceOtp: (email: string, otp: string) => Promise<User>;
   resendNewDeviceOtp: (email: string) => Promise<void>;
+  verifySignupOtp: (email: string, otp: string) => Promise<User>;
+  resendSignupOtp: (email: string) => Promise<void>;
   adminLogin: (email: string, password: string) => Promise<AdminLoginChallenge>;
   verifyAdminMfa: (payload: { factorId: string; challengeId: string; code: string }) => Promise<User>;
   enrollAdminMfa: (payload: {
@@ -229,6 +231,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw error;
   }, []);
 
+  const verifySignupOtp = useCallback(
+    async (email: string, otp: string): Promise<User> => {
+      setAuthError(null);
+      authActionInProgress.current = true;
+      try {
+        const client = requireSupabase();
+        const { data, error } = await client.auth.verifyOtp({
+          email: email.trim(),
+          token: otp.trim(),
+          type: 'signup',
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Verification did not return an authenticated session.');
+
+        setAccessToken(data.session.access_token);
+        await api.auth
+          .trustDevice({
+            deviceId: getOrCreateDeviceId(),
+            label: getDeviceLabel(),
+          })
+          .catch(() => {});
+
+        const resolvedUser = await resolveSessionUser(data.session);
+        setUser(resolvedUser);
+        return resolvedUser;
+      } finally {
+        authActionInProgress.current = false;
+      }
+    },
+    [resolveSessionUser]
+  );
+
+  const resendSignupOtp = useCallback(async (email: string): Promise<void> => {
+    const { error } = await requireSupabase().auth.resend({
+      type: 'signup',
+      email: email.trim(),
+    });
+    if (error) throw error;
+  }, []);
+
   const adminLogin = useCallback(async (email: string, password: string) => {
     const client = requireSupabase();
     authActionInProgress.current = true;
@@ -375,8 +417,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           user: unverifiedUser,
           requiresEmailVerification: true,
           message: duplicateEmail
-            ? 'If this email can be registered, Supabase will send a confirmation link. If you already have an account, sign in instead.'
-            : 'Account created. Check your email for a Supabase confirmation link.',
+            ? 'If this email can be registered, an OTP will be sent to your email. If you already have an account, sign in instead.'
+            : 'Account created. Enter the OTP sent to your email to verify your account.',
         };
       } finally {
         authActionInProgress.current = false;
@@ -408,6 +450,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         verifyNewDeviceOtp,
         resendNewDeviceOtp,
+        verifySignupOtp,
+        resendSignupOtp,
         adminLogin,
         verifyAdminMfa,
         enrollAdminMfa,
